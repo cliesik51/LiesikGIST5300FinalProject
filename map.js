@@ -1,131 +1,66 @@
 var Main;
 
-// Assuming you're using a bundler or ES module-compatible environment
-
+// Import modules from the ArcGIS API
 import Map from "https://js.arcgis.com/5.1/@arcgis/core/Map.js";
-import Graphic from "https://js.arcgis.com/5.1/@arcgis/core/Graphic.js";
-import GraphicsLayer from "https://js.arcgis.com/5.1/@arcgis/core/layers/GraphicsLayer.js";
-import ElevationLayer from "https://js.arcgis.com/5.1/@arcgis/core/layers/ElevationLayer.js";
-import SceneView from "https://js.arcgis.com/5.1/@arcgis/core/views/SceneView.js";
-import Search from "https://js.arcgis.com/5.1/@arcgis/core/widgets/Search.js";
+import MapView from "https://js.arcgis.com/5.1/@arcgis/core/views/MapView.js";
+import FeatureLayer from "https://js.arcgis.com/5.1/@arcgis/core/layers/FeatureLayer.js";
 
+// Create new 2D map with hybrid imagery basemap
 Main = (function () {
-    const layer = new ElevationLayer({
-        url: "http://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer"
-    });
     const map = new Map({
-        basemap: "hybrid",
-        ground: {
-            layers: [layer]
-        },
+        basemap: "hybrid"
     });
 
-    const view = new SceneView({
+    // Create map view centered in Laramie County, Wyoming
+    const view = new MapView({
         container: "map",
-        viewingMode: "global",
         map: map,
-        camera: {
-            position: {
-                x: -108.95977741804786,
-                y: 41.166101915852764,
-                z: 2000000,
-                spatialReference: {
-                    wkid: 4326
-
-                }
-            },
-            heading: 0,
-            tilt: 0
-        },
-        popup: {
-            dockEnabled: true,
-            dockOptions: {
-                breakpoint: false
-            }
-        },
-        // enable shadows to be cast from the features
-        environment: {
-            lighting: {
-                directShadowsEnabled: false
-            }
-        }
+        center: [-104.67750, 41.30315],
+        zoom: 10
     });
 
+    // Add feature layers to the map via RestURLs 
+    // (Note: Symbology won't have to be set, the script will use the service's published symbology)
     const initMap = function () {
-
-        const graphicsLayer = new GraphicsLayer();
-        map.add(graphicsLayer);
-
-        for (const [key, value] of Object.entries(myStuff)) {
-            console.log(key, value)
-
-            const point = {
-                type: "point",
-                x: value.coord[0],
-                y: value.coord[1],
-                z: 10000
-            };
-
-            const markerSymbol = {
-                type: "simple-marker",
-                color: [0, 163, 108],
-                outline: {
-
-                    // autocasts as new SimpleLineSymbol()                              
-                    color: [255, 255, 255],
-                    width: 2
-
-                }
-
-            };
-
-            const pointGraphic = new Graphic({
-                geometry: point,
-                symbol: markerSymbol,
-                popupTemplate: {
-                    title: key,
-                    content: "<strong>" + value.label + "</strong>" + "<strong><br>City: </strong>" + value.city + "<strong><br>State: </strong>" + value.state
-                }
-            });
-
-            graphicsLayer.add(pointGraphic);
-
-
-        }
-
-        // Zoom on click function for the layer
-        view.on("click", function (event) { // "listens" for a click in the map
-
-            view.hitTest(event).then(function (response) { // Checks to see if the click hit a graphic layer
-                let result = response.results[0];
-
-                if (result?.type === "graphic") {
-                    view.goTo({
-                        target: result.graphic.geometry, // Uses the geometry of the graphic that was clicked to zoom in.
-                        zoom: 20
-                    })
-                }
-            });
+        const countyBoundary = new FeatureLayer({
+            url: "https://maps.laramiecounty.com/arcgis/rest/services/TEST/CountyBoundary/MapServer/0",
+            title: "County Boundary"
         });
 
+        const citiesAndTowns = new FeatureLayer({
+            url: "https://maps.laramiecounty.com/arcgis/rest/services/TEST/IncorporatedAreas/MapServer/0",
+            title: "Cities and Towns"
+        });
+
+        const parks = new FeatureLayer({
+            url: "https://maps.laramiecounty.com/arcgis/rest/services/TEST/ParkBoundaries/MapServer/0",
+            title: "Park Boundaries"
+        });
+
+        const curtGowdyTrails = new FeatureLayer({
+            url: "https://maps.laramiecounty.com/arcgis/rest/services/TEST/CurtGowdyTrails/MapServer/0",
+            title: "Curt Gowdy Trails"
+        });
+
+        const greenway = new FeatureLayer({
+            url: "https://maps.laramiecounty.com/arcgis/rest/services/TEST/CheyenneGreenway/MapServer/0",
+            title: "Cheyenne Greenway"
+        });
+
+        const activities = new FeatureLayer({
+            url: "https://maps.laramiecounty.com/arcgis/rest/services/TEST/Activities/MapServer/0",
+            title: "Recreation Activities"
+        });
+
+        // Add layers to map. The first layer added will be drawn at the bottom of the map. The next layer added to the list will stack on top.
+        map.add(countyBoundary);
+        map.add(citiesAndTowns);
+        map.add(parks);
+        map.add(curtGowdyTrails);
+        map.add(greenway);
+        map.add(activities);
     };
 
-    // adds general search function to the map using the standard ESRI locator
-    const searchWidget = new Search({
-        view: view
-    });
-    view.ui.add(searchWidget, {
-        position: "top-right",
-        index: 2
-    });
-
-    initMap()
-
-    return {};
-
-
+    initMap();
+    
 })();
-
-
-
-
