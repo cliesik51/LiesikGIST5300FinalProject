@@ -4,6 +4,8 @@ var Main;
 import Map from "https://js.arcgis.com/5.1/@arcgis/core/Map.js";
 import MapView from "https://js.arcgis.com/5.1/@arcgis/core/views/MapView.js";
 import FeatureLayer from "https://js.arcgis.com/5.1/@arcgis/core/layers/FeatureLayer.js";
+import LayerList from "https://js.arcgis.com/5.1/@arcgis/core/widgets/LayerList.js";
+import Legend from "https://js.arcgis.com/5.1/@arcgis/core/widgets/Legend.js";
 
 // Create new 2D map with hybrid imagery basemap
 Main = (function () {
@@ -90,6 +92,17 @@ Main = (function () {
         map.add(greenway);
         map.add(activities);
     };
+
+    // Add Legend and Layer List  items to the map. They will follow the same order as defined in the "map.add" section.
+    const layerList = new LayerList({
+        view: view
+    });
+    view.ui.add(layerList, "top-right");
+
+    const legend = new Legend({
+        view: view
+    });
+    view.ui.add(legend, "bottom-left");
 
     initMap();
 
