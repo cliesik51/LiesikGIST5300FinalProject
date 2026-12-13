@@ -16,7 +16,16 @@ Main = (function () {
         container: "map",
         map: map,
         center: [-104.67750, 41.30315],
-        zoom: 10
+        zoom: 10,
+        // Make the pop-ups dock in the bottom right corner to clean up map visibility.
+        popup: {
+            dockEnabled: true,
+            dockOptions: {
+                breakpoint: false,
+                position: "bottom-right"
+
+            }
+        },
     });
 
     // Add feature layers to the map via RestURLs 
@@ -34,22 +43,43 @@ Main = (function () {
 
         const parks = new FeatureLayer({
             url: "https://maps.laramiecounty.com/arcgis/rest/services/TEST/ParkBoundaries/MapServer/0",
-            title: "Park Boundaries"
+            title: "Park Boundaries",
+            popupTemplate: {
+                title: "{Name}",
+                content: "<strong>Park Type:</strong> {Type}" +
+                    "<br><strong>Address:</strong> {Address}"
+            }
         });
 
         const curtGowdyTrails = new FeatureLayer({
             url: "https://maps.laramiecounty.com/arcgis/rest/services/TEST/CurtGowdyTrails/MapServer/0",
-            title: "Curt Gowdy Trails"
+            title: "Curt Gowdy Trails",
+            popupTemplate: {
+                title: "{Name}",
+                content: "<strong>Difficulty:</strong> {Difficulty}" +
+                    "<br><strong>Length (Miles):</strong> {Miles}" +
+                    "<br><strong>Use:</strong> {Trail_Use_}" +
+                    "<br><strong>Surface:</strong> {Surface}"
+            }
         });
 
         const greenway = new FeatureLayer({
             url: "https://maps.laramiecounty.com/arcgis/rest/services/TEST/CheyenneGreenway/MapServer/0",
-            title: "Cheyenne Greenway"
+            title: "Cheyenne Greenway",
+            popupTemplate: {
+                title: "{project}",
+                content: "<strong>Segment Name:</strong> {location}" +
+                    "<br><strong>Length (Miles):</strong> {miles}"
+            }
         });
 
         const activities = new FeatureLayer({
             url: "https://maps.laramiecounty.com/arcgis/rest/services/TEST/Activities/MapServer/0",
-            title: "Recreation Activities"
+            title: "Recreation Activities",
+            popupTemplate: {
+                title: "Recreation Activity",
+                content: "<strong>Activity:</strong> {type}"
+            }
         });
 
         // Add layers to map. The first layer added will be drawn at the bottom of the map. The next layer added to the list will stack on top.
@@ -62,5 +92,5 @@ Main = (function () {
     };
 
     initMap();
-    
+
 })();
