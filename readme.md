@@ -1,0 +1,7 @@
+# GIST5300 Final Project Web GIS Application: Laramie County Outdoor Activities Viewer
+## Author: Carson Liesik
+### Date: 12/15/2026
+
+
+
+### Final Project Link
