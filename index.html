@@ -1,33 +1,74 @@
 <!DOCTYPE HTML>
-<html>
+<html lang="en">
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="initial-scale=1, maximum-scale=1,user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Laramie County Outdoor Activities Viewer</title>
-  <style>
+  <link rel="stylesheet" href="https://js.arcgis.com/5.1/esri/css/main.css">
+  <script src="https://js.arcgis.com/5.1/"></script>
+
+  <style> /* CSS settings for the map viewer */
     html,
-    body,
+    body {
+      margin: 10px;
+      font-family: Arial, sans-serif;
+    }
+
+    #header {
+      color: white;
+      background-color: #23405B;
+      padding: 8px;
+      border-bottom: 5px solid #BE3535;
+    }
+
+    #content {
+      background-color: white;
+      width: 100%;
+      height: 775px;
+    }
+
     #map {
       padding: 0;
       margin: 0;
       width: 100%;
       height: 100%;
     }
+
+    #footer {
+      color: white;
+      background-color: #23405B;
+      text-align: center;
+      padding: 8px;
+      border-top: 5px solid #BE3535;
+      font-size: 12px;
+    }
   </style>
 </head>
-<link rel="stylesheet" href="https://js.arcgis.com/5.1/esri/css/main.css">
-<script src="https://js.arcgis.com/5.1/"></script>
 
-<script type="module" src="map.js"></script>
+<script type="module" src="map.js"></script> <!-- Load mapframe from the map.js file -->
 <script type="text/javascript" src="jquery-1.11.1.min.js"></script>
 
 <body>
+  <div id="container">
 
-  <div id="map" class="map">
+    <div id="header">
+      <h1>Laramie County Outdoor Activities Viewer</h1>
+      <p>Explore parks, Greenway paths, trails, and outdoor recreation activities in Laramie County, Wyoming.</p>
+    </div>
+
+    <div id="content">
+      <div id="map"></div>
+    </div>
+
+    <div id="footer">
+      <p>This map/data is made possible through the Cheyenne and Laramie County Cooperative GIS (CLCCGIS) Program and is
+        for display purposes only. The CLCCGIS invokes its sovereign and governmental immunity in allowing access to or
+        use of this data, and makes no warranties as to the validity, and assumes no liability associated with the use
+        or misuse of this information.</p>
+    </div>
+
   </div>
-
-
 </body>
 
 </html>
