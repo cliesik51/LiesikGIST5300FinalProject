@@ -6,6 +6,7 @@ import MapView from "https://js.arcgis.com/5.1/@arcgis/core/views/MapView.js";
 import FeatureLayer from "https://js.arcgis.com/5.1/@arcgis/core/layers/FeatureLayer.js";
 import LayerList from "https://js.arcgis.com/5.1/@arcgis/core/widgets/LayerList.js";
 import Legend from "https://js.arcgis.com/5.1/@arcgis/core/widgets/Legend.js";
+import Search from "https://js.arcgis.com/5.1/@arcgis/core/widgets/Search.js";
 
 // Create new 2D map with hybrid imagery basemap
 Main = (function () {
@@ -84,25 +85,48 @@ Main = (function () {
             }
         });
 
-        // Add layers to map. The first layer added will be drawn at the bottom of the map. The next layer added to the list will stack on top.
-        map.add(countyBoundary);
-        map.add(citiesAndTowns);
-        map.add(parks);
-        map.add(curtGowdyTrails);
-        map.add(greenway);
-        map.add(activities);
+        // Add layers to map. Create layers variable for loop control to add layers to the map in the order defined in the layers variable.
+        // This will automate changes to the map if layers are added or removed.
+        const layers = [
+            countyBoundary,
+            citiesAndTowns,
+            parks,
+            curtGowdyTrails,
+            greenway,
+            activities
+        ];
+        
+        layers.forEach((layer) => {
+            map.add(layer);
+        });
+
+        // Add search function to the map. It will search based off of the park boundaries layer.
+        const searchWidget = new Search({
+            view: view,
+            includeDefaultSources: false,
+            sources: [{
+                layer: parks,
+                searchFields: ["Name"],
+                displayField: "Name",
+                name: "Parks",
+                placeholder: "Search park names",
+                exactMatch: false
+            }]
+        });
+
+        view.ui.add(searchWidget, "top-left");
+
+        // Add Legend and Layer List  items to the map. They will follow the same order as defined in the "map.add" section.
+        const layerList = new LayerList({
+            view: view
+        });
+        view.ui.add(layerList, "top-right");
+
+        const legend = new Legend({
+            view: view
+        });
+        view.ui.add(legend, "bottom-left");
     };
-
-    // Add Legend and Layer List  items to the map. They will follow the same order as defined in the "map.add" section.
-    const layerList = new LayerList({
-        view: view
-    });
-    view.ui.add(layerList, "top-right");
-
-    const legend = new Legend({
-        view: view
-    });
-    view.ui.add(legend, "bottom-left");
 
     initMap();
 
